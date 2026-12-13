@@ -1,0 +1,130 @@
+---
+topic: Simple Hotel Management System for a small family hotel (9 rooms, floors 2-4, 3 rooms each)
+goal: Help my family run their hotel day to day; must stay simple, not overly complicated
+mode: facilitator
+created: 2026-12-04T15:24
+status: complete
+---
+
+- (direction) Keep it simple: very small hotel, 3 floors (2nd-4th) x 3 rooms = 9 rooms
+- (direction) Built for family members who run the hotel
+- (idea) Room ready status
+- (idea) Track whether room stays overnight
+- (idea) Track drinks a room took, and which drink
+- (idea) Room checkout
+- (idea) Record amount paid
+- (idea) Payment method: cash or online banking
+- (idea) Room prepaid flag
+- (idea) Track items a room borrowed
+- (idea) Room needs cleaning status
+- (idea) Room booked status
+- (idea) Room unavailable with a specific reason
+- (idea) Capture guest ID information for overnight stays
+- (decision) Facilitator mode; techniques: Role Playing, Job to Be Done, Six Thinking Hats, Worst Possible Idea
+- (technique) started Role Playing
+- (insight) Walk-in check-in in seconds: ask for ID if overnight, hand over keys, enter details on computer later
+- (insight) Allow deferred data entry: record the guest after handing keys, not before
+- (insight) App's core value is tracking rooms and history, not gating the check-in moment
+- (insight) Drinks self-served from hotel fridge, recorded against room
+- (insight) Pen and paper is the real competitor: always at hand, instant; app must not slow the front desk
+- (idea) Free-form quick note block for incidents and handover
+- (idea) Main screen shows at a glance: available rooms, rooms needing cleaning, rooms with broken facilities
+- (idea) Track broken room facilities as a room status
+- (decision) Out of scope: system cannot catch a check-in nobody recorded
+- (note) Log correction: the 4 entries tagged insight before 'Pen and paper...' (walk-in, deferred entry, core value, drinks) are ideas
+- (idea) Revenue report by month and by quarter: room + beverage income
+- (idea) Record costs for beverages and other items (if any)
+- (idea) Count bookings vs walk-ins per period
+- (idea) Prepaid stays: count the money at checkout
+- (idea) Report totals: total earned, total cost, final net
+- (idea) Future: utility costs (electricity, water, internet) in reports
+- (idea) Sanity flags: revenue exceedingly high, or near zero on a busy day, signals bad data
+- (decision) Utilities excluded from first version
+- (idea) Clear price list for rooms, drinks and fees shown to guests upfront
+- (idea) Track drink stock so the fridge never runs out
+- (insight) Guest's main annoyance is unexplained charges; checkout speed and ID privacy are not concerns
+- (insight) Overnight guest ID logging is a government requirement, so it must be in the system
+- (idea) Guest history list: guest name, room number, check-in time, check-out time, filterable by period
+- (idea) Click a guest to see detail: ID, home address, drinks bought
+- (idea) Record guest's home address along with ID
+- (idea) Vietnamese-only interface
+- (idea) Large text and large click targets for older eyes and slow mouse use
+- (idea) Uncluttered screens; few steps per task
+- (insight) Least tech-savvy user (grandfather) sets the bar: if he can use it, everyone can
+- (technique) started Job to Be Done
+- (idea) Add drinks to a room with one tap; repeated drinks grouped as counts (e.g. milk x2, energy drink x3), never a messy list
+- (idea) Built-in price list so nobody memorizes prices
+- (idea) One button calculates the final bill from room time + drinks + fees
+- (insight) Pain with paper: notebooks fill up and must be replaced; drink lists get messy past 4 items; bill math is slow because it needs prices and stay time from memory
+- (decision) Hourly pricing: first 2 hours = 100; each extra hour +10; 10-minute grace before the next increment (2h09 = 100, 2h10 = 110)
+- (decision) Overnight pricing: check-in from 18:00, leave before 08:00 = 200; each extra hour after 08:00 +20; capped at 250 when leaving between 11:00 and 12:00
+- (decision) Beverage menu: water 10, milk 20, energy drink 20
+- (question) Pricing edge cases to confirm: increment step after 2h10, overnight cap math, checkout after noon, multi-night stays, currency unit
+- (idea) Manual input for final checkout fee: calculated price is a suggestion the desk can override
+- (insight) Pricing rules are a ground rule, not rigid; family decides final price
+- (decision) Confirmed: hourly +10 per hour after 10-min grace (3h09=110, 3h10=120); overnight 08:10-09:00=220, 09:10-10:00=240
+- (decision) Overnight past 12:00: +20 more (e.g. 12:10 or 13:00 = 270)
+- (decision) Overnight check-in before 18:00 (e.g. 15:00 in, 08:00 out) = 250
+- (question) Multi-night stay pricing still open; manual override covers it for now
+- (decision) Manual checkout price always wins over the calculated price; reports use the manual figure
+- (technique) started Six Thinking Hats
+- (insight) Fact: front desk is an old Windows 7 machine with constant internet
+- (insight) Fact: usually one family member at the desk; no device sharing
+- (insight) Fact: busy day ~20 room stays across 9 rooms (rooms turn over several times a day via hourly stays); quiet day 0-2
+- (insight) Fact: builder knows Spring Boot and React; no time pressure
+- (question) Windows 7: current Chrome/Edge no longer support it (last Chrome is v109) - which browser will run the app?
+- (insight) Red hat: family likely doubtful and resistant to change
+- (insight) Builder is hopeful; even unused, the project is a valuable learning experience
+- (insight) App as a backup plan if someone else takes over running the hotel
+- (insight) Yellow hat benefits: room status at a glance; no loose paper around the desk; scroll logs and reports instead of searching notebooks; revenue calculated automatically instead of by hand
+- (decision) First launch is an experiment, not a revenue-critical system; failures are acceptable
+- (idea) Host the app elsewhere (not on the old desk machine); desk machine only opens it
+- (insight) Black hat risks: weak desk machine (mitigated by remote hosting); grandfather getting stuck (mitigated by simple UI and his willingness to learn)
+- (idea) Mobile app so the family can manage rooms from their phones
+- (idea) Separate module just for managing revenue
+- (idea) Phone notification: a room wants to check out
+- (idea) Phone notification: low stock alert for a product (e.g. milk)
+- (idea) Phone notification: new check-in to a room
+- (idea) Phone notification: running revenue for this month
+- (idea) Remote owner view: family member away from the hotel gets phone notifications of what the person at the desk records (check-ins, checkout requests, stock, revenue)
+- (decision) No guest-facing features: guests do not interact with the app
+- Log correction: 'No guest-facing features' was not the user's decision; user only clarified that notifications come from what the desk records. Guest-facing features remain unexplored.
+- (decision) Build first: check-in and check-out, to manage each room's state
+- (decision) Rollout: grandfather tests it himself, running alongside the notebook
+- (decision) Success measure: grandfather's feedback
+- (technique) started Worst Possible Idea
+- (idea) Worst idea: English-only UI
+- (idea) Worst idea: tiny text
+- (idea) Worst idea: 10 forms to check in one guest
+- (idea) Worst idea: many buttons crammed together
+- (idea) Worst idea: bright, colorful, noisy UI
+- (idea) Flip: Vietnamese-only UI
+- (idea) Flip: big text, but not oversized
+- (idea) Flip: one simple check-in form
+- (idea) Flip: well-spaced buttons
+- (idea) Flip: calm color palette
+- (idea) Visible feedback on interaction (hover, click states)
+- (idea) Clear warnings
+- (idea) Responsive layout (works on desk computer and phone)
+- (idea) Overnight check-in form fields: ID type, ID number, full name, date of birth, place of birth, gender, nationality
+- (question) Home address was wanted in the inspector view but is not on the check-in form - include or drop?
+- (idea) Future: scan the ID card to fill the check-in form
+- (idea) Save guest profiles; returning guest's details auto-fill so nobody retypes them
+- (decision) ID scanning not in first version; manual entry of 7 fields is acceptable
+- (decision) Hotel keeps the guest's ID during the stay, so the form can be filled in later during the stay
+- (technique) started converging: MoSCoW
+- (decision) MUST: room status; room unavailable with reason; main screen of all 9 rooms; quick note block; walk-in check-in with deferred details; hourly/overnight stay type; overnight 7-field ID form; advance bookings; prepaid flag; borrowed items per room
+- (decision) MUST: one-tap grouped drinks; built-in price list; suggested price from rules; manual final price; payment method cash/bank transfer
+- (decision) MUST: guest history + detail (inspector view); revenue and cost report by month/quarter; bookings vs walk-ins count; recording drink and other costs
+- (decision) SHOULD: home address on ID form; data sanity warnings; drink stock tracking
+- (decision) COULD: separate revenue module; price list shown to guests upfront
+- (decision) WON'T this time: saved guest profiles/auto-fill; phone app/remote owner view; phone notifications
+- (decision) FIRST TEST SLICE (grandfather's first test day): room status; main screen of 9 rooms; walk-in check-in with deferred details; hourly/overnight stay type; 7-field ID form; one-tap grouped drinks; built-in price list; suggested price from rules; manual final price; payment method
+- (decision) MUST, later round: room unavailable with reason; quick note block; advance bookings; prepaid flag; borrowed items; guest history/inspector view; revenue and cost report; bookings vs walk-ins; recording costs
+- (decision) Saved guest profiles moved from WON'T to SHOULD
+- (insight) User's synthesis: keep it simple so grandpa can actually use it - the through-line of the whole session
+- (insight) Synthesis: deferred details, ID kept during stay, and manual price override are one principle - the app records what the person did, it never blocks them
+- (insight) Synthesis: data sanity warnings (Should) are the counterweight that makes trusting the manual price safe; reports could show calculated vs typed price side by side
+- (insight) Synthesis: ~20 stays/day on 9 rooms makes checkout -> needs cleaning -> ready the most-used loop; it deserves the fewest clicks
+- (insight) Synthesis: first test slice is exactly the Job to Be Done - replace the messy drink list and mental bill math
+- (insight) Synthesis: Windows 7 browser support is the one hard blocker for test day one; remote hosting does not fix the browser
