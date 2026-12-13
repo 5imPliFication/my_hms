@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: hms
+  datasource:
+    url: jdbc:postgresql://localhost:${HMS_DB_PORT:5432}/hms
+    username: hms
+    password: hms
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Asia/Ho_Chi_Minh
+  jackson:
+    time-zone: Asia/Ho_Chi_Minh
+  flyway:
+    enabled: true
+
+server:
+  port: 8080

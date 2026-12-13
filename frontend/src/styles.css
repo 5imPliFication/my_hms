@@ -1,0 +1,285 @@
+:root {
+  --bg: #f4f1ea;
+  --surface: #ffffff;
+  --text: #1f2a2e;
+  --muted: #55636a;
+  --line: #d9d3c7;
+
+  --ready: #2f7d4f;
+  --ready-bg: #e5f2e9;
+  --occupied: #a4462d;
+  --occupied-bg: #f8e6df;
+  --cleaning: #8a6a12;
+  --cleaning-bg: #fbf1d4;
+
+  --primary: #24566e;
+  --primary-hover: #1b4558;
+  --primary-press: #133442;
+  --danger: #a33a2a;
+  --danger-hover: #852e21;
+
+  --radius: 14px;
+  font-family: 'Segoe UI', 'Noto Sans', Roboto, Arial, sans-serif;
+  font-size: 20px;
+  line-height: 1.4;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.board {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 32px 48px;
+}
+
+.title {
+  font-size: 1.8rem;
+  margin: 0 0 16px;
+}
+
+.loading {
+  font-size: 1.2rem;
+  color: var(--muted);
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  border-radius: var(--radius);
+  background: #fde8e4;
+  border: 2px solid var(--danger);
+  color: #6e1f14;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.floor {
+  margin-bottom: 28px;
+}
+
+.floor-title {
+  font-size: 1.3rem;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+
+.floor-rooms {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.room {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 3px solid var(--line);
+  border-left-width: 12px;
+  min-height: 230px;
+}
+
+.room-ready {
+  border-color: var(--ready);
+  background: var(--ready-bg);
+}
+
+.room-occupied {
+  border-color: var(--occupied);
+  background: var(--occupied-bg);
+}
+
+.room-cleaning {
+  border-color: var(--cleaning);
+  background: var(--cleaning-bg);
+}
+
+.room-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.room-number {
+  font-size: 2.4rem;
+  font-weight: 700;
+}
+
+.room-status {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.room-ready .room-status {
+  color: var(--ready);
+}
+
+.room-occupied .room-status {
+  color: var(--occupied);
+}
+
+.room-cleaning .room-status {
+  color: var(--cleaning);
+}
+
+.room-stay {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.room-stay div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.room-stay dt {
+  color: var(--muted);
+}
+
+.room-stay dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.room-actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.btn {
+  min-height: 56px;
+  padding: 0 20px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.12s, transform 0.06s;
+}
+
+.btn:focus-visible {
+  outline: 4px solid #f0b429;
+  outline-offset: 2px;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.room-actions .btn-primary {
+  flex: 1 1 0;
+}
+
+.btn-wide {
+  width: 100%;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.btn-primary:active:not(:disabled) {
+  background: var(--primary-press);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--line);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #ece7dc;
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--danger-hover);
+}
+
+.btn-link {
+  min-height: 48px;
+  width: 100%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-decoration: underline;
+}
+
+.btn-link:hover:not(:disabled) {
+  color: var(--danger);
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 28, 32, 0.55);
+  padding: 24px;
+}
+
+.dialog {
+  width: min(560px, 100%);
+  padding: 32px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.dialog-message {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 0 0 28px;
+}
+
+.dialog-actions {
+  display: flex;
+  gap: 16px;
+}
+
+.dialog-actions .btn {
+  flex: 1 1 0;
+  min-height: 64px;
+}
+
+@media (max-width: 800px) {
+  .floor-rooms {
+    grid-template-columns: 1fr;
+  }
+}

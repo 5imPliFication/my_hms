@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: hms
+      POSTGRES_USER: hms
+      POSTGRES_PASSWORD: hms
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      - "${HMS_DB_PORT:-5432}:5432"
+    volumes:
+      - hms-data:/var/lib/postgresql/data
+
+volumes:
+  hms-data:
