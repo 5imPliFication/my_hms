@@ -45,6 +45,51 @@ body {
   margin: 0 0 16px;
 }
 
+.board-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.login {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 15vh 32px 48px;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 32px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 3px solid var(--line);
+}
+
+.login-label {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.login-input {
+  min-height: 64px;
+  padding: 0 20px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  font: inherit;
+  font-size: 1.4rem;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.login-input:focus-visible {
+  outline: 4px solid #f0b429;
+  outline-offset: 2px;
+  border-color: var(--primary);
+}
+
 .loading {
   font-size: 1.2rem;
   color: var(--muted);
@@ -244,6 +289,19 @@ body {
   background: rgba(0, 0, 0, 0.04);
 }
 
+/* After the .btn* rules so these overrides win. */
+.btn-logout {
+  min-height: 44px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.login-button {
+  min-height: 64px;
+  font-size: 1.2rem;
+}
+
 .overlay {
   position: fixed;
   inset: 0;
@@ -276,6 +334,155 @@ body {
 .dialog-actions .btn {
   flex: 1 1 0;
   min-height: 64px;
+}
+
+/* Guest ID panel (E02b) */
+.room-warning {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fff3c4;
+  border: 2px solid #b7791f;
+  color: #6b4200;
+  font-weight: 700;
+}
+
+.panel {
+  width: min(760px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+
+.panel-title {
+  font-size: 1.5rem;
+  margin: 0 0 20px;
+}
+
+.guest-empty {
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.guest-list {
+  list-style: none;
+  margin: 0 0 24px;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.guest-row {
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.guest-open {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 64px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text);
+}
+
+.guest-open:hover:not(:disabled) {
+  background: #ece7dc;
+}
+
+.guest-open:focus-visible {
+  outline: 4px solid #f0b429;
+  outline-offset: 2px;
+}
+
+.guest-name {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.guest-missing {
+  color: #8a4b00;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.guest-complete {
+  color: var(--ready);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.guest-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field-label {
+  font-weight: 700;
+  padding: 0;
+}
+
+.field-input {
+  min-height: 56px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  font: inherit;
+  font-size: 1.2rem;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.field-input:focus-visible {
+  outline: 4px solid #f0b429;
+  outline-offset: 2px;
+  border-color: var(--primary);
+}
+
+.field-input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.choice {
+  flex: 1 1 0;
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--line);
+}
+
+.choice:hover:not(:disabled) {
+  background: #ece7dc;
+}
+
+.choice-on,
+.choice-on:hover:not(:disabled) {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
 }
 
 @media (max-width: 800px) {

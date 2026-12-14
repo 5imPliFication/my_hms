@@ -16,7 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/rooms")
 public class RoomController {
 
-    public record CheckInRequest(@NotNull StayType type) {
+    public record CheckInRequest(
+            @NotNull(message = "Vui lòng chọn loại thuê: theo giờ hoặc qua đêm.") StayType type) {
     }
 
     private final RoomService service;

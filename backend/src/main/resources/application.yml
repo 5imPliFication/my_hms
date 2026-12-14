@@ -20,3 +20,15 @@ spring:
 
 server:
   port: 8080
+  servlet:
+    session:
+      # The desk logs in once per browser for 30 days.
+      timeout: 30d
+      cookie:
+        max-age: 30d
+        http-only: true
+        same-site: lax
+
+hms:
+  # Shared desk password; the app refuses to start when it is blank.
+  desk-password: ${HMS_DESK_PASSWORD:}

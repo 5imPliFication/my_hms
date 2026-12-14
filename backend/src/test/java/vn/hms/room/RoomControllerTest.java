@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -31,6 +33,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
+/** E01 behaviour, run as the logged-in desk with a CSRF token (E02a L-4). */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Testcontainers
@@ -48,6 +51,7 @@ class RoomControllerTest {
 
     @BeforeEach
     void reset() {
+        jdbc.update("DELETE FROM guest");
         jdbc.update("DELETE FROM stay");
         jdbc.update("UPDATE room SET status = 'READY'");
     }
@@ -55,11 +59,12 @@ class RoomControllerTest {
     private ResultActions checkIn(int room, String type) throws Exception {
         return mvc.perform(post("/api/rooms/{n}/check-in", room)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"type\":\"" + type + "\"}"));
+                .content("{\"type\":\"" + type + "\"}")
+                .with(user("desk")).with(csrf()));
     }
 
     private ResultActions action(int room, String action) throws Exception {
-        return mvc.perform(post("/api/rooms/{n}/" + action, room));
+        return mvc.perform(post("/api/rooms/{n}/" + action, room).with(user("desk")).with(csrf()));
     }
 
     private String roomStatus(int room) {
@@ -74,7 +79,7 @@ class RoomControllerTest {
     void boardListsNineRoomsByFloorWithOpenStay() throws Exception {
         checkIn(302, "HOURLY").andExpect(status().isOk());
 
-        mvc.perform(get("/api/rooms"))
+        mvc.perform(get("/api/rooms").with(user("desk")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(9)))
                 .andExpect(jsonPath("$[0].number").value(201))
@@ -127,9 +132,10 @@ class RoomControllerTest {
 
     @Test
     void checkInWithoutTypeIsBadRequest() throws Exception {
-        mvc.perform(post("/api/rooms/201/check-in").contentType(MediaType.APPLICATION_JSON).content("{}"))
+        mvc.perform(post("/api/rooms/201/check-in").contentType(MediaType.APPLICATION_JSON).content("{}")
+                        .with(user("desk")).with(csrf()))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value(notNullValue()));
+                .andExpect(jsonPath("$.message").value("Vui lòng chọn loại thuê: theo giờ hoặc qua đêm."));
         assertThat(roomStatus(201)).isEqualTo("READY");
     }
 
@@ -267,6 +273,6 @@ class RoomControllerTest {
         action(999, "clean").andExpect(status().isNotFound());
         action(999, "cancel-check-in").andExpect(status().isNotFound());
         action(0, "clean").andExpect(status().isNotFound());
-        mvc.perform(post("/api/rooms/abc/clean")).andExpect(status().isNotFound());
+        mvc.perform(post("/api/rooms/abc/clean").with(user("desk")).with(csrf())).andExpect(status().isNotFound());
     }
 }

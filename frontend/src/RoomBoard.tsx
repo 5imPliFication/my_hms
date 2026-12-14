@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, type Room } from './api';
 import { ConfirmDialog } from './ConfirmDialog';
+import { GuestPanel } from './GuestPanel';
 import { RoomCard, type RoomAction } from './RoomCard';
 import { STAY_TYPE_LABEL } from './labels';
 
@@ -45,12 +46,17 @@ function run({ room, action }: Pending): Promise<Room> {
   }
 }
 
-export function RoomBoard() {
+interface Props {
+  onLoggedOut: () => void;
+}
+
+export function RoomBoard({ onLoggedOut }: Props) {
   const [rooms, setRooms] = useState<Room[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  const [guestsOf, setGuestsOf] = useState<{ stayId: number; roomNumber: number } | null>(null);
 
   /** clearError: drop a stale banner on success; false keeps an action's message visible. */
   const load = useCallback(async (clearError = true) => {
@@ -89,12 +95,37 @@ export function RoomBoard() {
     }
   };
 
+  const logout = async () => {
+    try {
+      await api.logout();
+      onLoggedOut();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'Có lỗi xảy ra. Vui lòng thử lại.');
+    }
+  };
+
+  const onGuests = (room: Room) => {
+    if (!room.stay) return;
+    setError(null);
+    setGuestsOf({ stayId: room.stay.id, roomNumber: room.number });
+  };
+
+  const closeGuests = () => {
+    setGuestsOf(null);
+    load(); // refresh the "Thiếu thông tin khách" warning
+  };
+
   const cancel = useCallback(() => setPending(null), []);
   const dialog = pending ? confirmText(pending) : null;
 
   return (
     <main className="board">
-      <h1 className="title">Sơ đồ phòng</h1>
+      <header className="board-head">
+        <h1 className="title">Sơ đồ phòng</h1>
+        <button type="button" className="btn btn-secondary btn-logout" onClick={logout}>
+          Đăng xuất
+        </button>
+      </header>
 
       {error && (
         <div className="banner" role="alert">
@@ -115,11 +146,22 @@ export function RoomBoard() {
               {rooms
                 .filter((r) => r.floor === floor)
                 .map((room) => (
-                  <RoomCard key={room.number} room={room} now={now} busy={busy} onAction={onAction} />
+                  <RoomCard
+                    key={room.number}
+                    room={room}
+                    now={now}
+                    busy={busy}
+                    onAction={onAction}
+                    onGuests={onGuests}
+                  />
                 ))}
             </div>
           </section>
         ))}
+
+      {guestsOf && (
+        <GuestPanel stayId={guestsOf.stayId} roomNumber={guestsOf.roomNumber} onClose={closeGuests} />
+      )}
 
       {pending && dialog && (
         <ConfirmDialog
