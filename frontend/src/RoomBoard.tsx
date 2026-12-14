@@ -45,7 +45,11 @@ function run({ room, action }: Pending): Promise<Room> {
   }
 }
 
-export function RoomBoard() {
+interface Props {
+  onLoggedOut: () => void;
+}
+
+export function RoomBoard({ onLoggedOut }: Props) {
   const [rooms, setRooms] = useState<Room[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
@@ -89,12 +93,26 @@ export function RoomBoard() {
     }
   };
 
+  const logout = async () => {
+    try {
+      await api.logout();
+      onLoggedOut();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'Có lỗi xảy ra. Vui lòng thử lại.');
+    }
+  };
+
   const cancel = useCallback(() => setPending(null), []);
   const dialog = pending ? confirmText(pending) : null;
 
   return (
     <main className="board">
-      <h1 className="title">Sơ đồ phòng</h1>
+      <header className="board-head">
+        <h1 className="title">Sơ đồ phòng</h1>
+        <button type="button" className="btn btn-secondary btn-logout" onClick={logout}>
+          Đăng xuất
+        </button>
+      </header>
 
       {error && (
         <div className="banner" role="alert">

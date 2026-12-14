@@ -1,0 +1,3 @@
+# Added on top of src/main/resources/application.yml for tests only.
+hms:
+  desk-password: test-desk-password

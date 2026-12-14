@@ -3,14 +3,14 @@ title: 'E02a — Shared desk login'
 type: feature
 ticket: ''
 created: '2026-12-14'
-status: draft
-baseline_revision: ''
+status: built
+baseline_revision: '374b693aab7ed13b2378dfc073196f2ffa1e25a9'
 route: full
 route_source: auto
 risk: medium
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context:
   - _bmad-output/initiative-hotel-management-system/initiative-hotel-management-system.md
@@ -71,16 +71,16 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `backend/pom.xml` -- add security starter and security-test -- dependencies.
-- [ ] `backend/src/main/java/vn/hms/auth/DeskPasswordProperties.java` -- `@ConfigurationProperties("hms")` record with validated non-blank `deskPassword` -- L-8.
-- [ ] `backend/src/main/java/vn/hms/auth/SecurityConfig.java` -- `SecurityFilterChain`: `/api/login` permitted, everything else under `/api/**` authenticated; 401 JSON entry point with Vietnamese `{message}`; SPA CSRF; no form login, no HTTP basic -- L-3, L-7.
-- [ ] `backend/src/main/java/vn/hms/auth/AuthController.java` -- `POST /api/login` compares in constant time (`MessageDigest.isEqual`), on success stores an authenticated `SecurityContext` in the session (single principal "desk"), on failure sleeps ~1 s and returns 401; `GET /api/session`; `POST /api/logout` invalidates -- L-1, L-2, L-5, L-6.
-- [ ] `backend/src/main/resources/application.yml` -- password property and 30-day session settings; test resources set a fixed test password -- config.
-- [ ] `backend/src/test/java/vn/hms/auth/AuthControllerTest.java` -- one test per matrix row L-1..L-3, L-5..L-8 (L-8 via `ApplicationContextRunner` or equivalent) -- proof.
-- [ ] `backend/src/test/java/vn/hms/room/RoomControllerTest.java` -- run the existing tests as an authenticated user with CSRF -- L-4.
-- [ ] `frontend/src/api.ts`, `frontend/src/App.tsx`, `frontend/src/LoginScreen.tsx`, `frontend/src/RoomBoard.tsx`, `frontend/src/styles.css` -- session check on load; login screen when 401; any 401 from the board returns to the login screen; "Đăng xuất" on the board; XSRF header; Vietnamese texts ("Mật khẩu", "Đăng nhập", "Sai mật khẩu.") -- desk UI.
-- [ ] `frontend/src/LoginScreen.test.tsx` -- login success shows the board, wrong password shows the message; existing board tests still pass -- proof.
-- [ ] `README.md` -- `HMS_DESK_PASSWORD` in Run, auth endpoints in the API table.
+- [x] `backend/pom.xml` -- add security starter and security-test -- dependencies.
+- [x] `backend/src/main/java/vn/hms/auth/DeskPasswordProperties.java` -- `@ConfigurationProperties("hms")` record with validated non-blank `deskPassword` -- L-8.
+- [x] `backend/src/main/java/vn/hms/auth/SecurityConfig.java` -- `SecurityFilterChain`: `/api/login` permitted, everything else under `/api/**` authenticated; 401 JSON entry point with Vietnamese `{message}`; SPA CSRF; no form login, no HTTP basic -- L-3, L-7.
+- [x] `backend/src/main/java/vn/hms/auth/AuthController.java` -- `POST /api/login` compares in constant time (`MessageDigest.isEqual`), on success stores an authenticated `SecurityContext` in the session (single principal "desk"), on failure sleeps ~1 s and returns 401; `GET /api/session`; `POST /api/logout` invalidates -- L-1, L-2, L-5, L-6.
+- [x] `backend/src/main/resources/application.yml` -- password property and 30-day session settings; test resources set a fixed test password -- config.
+- [x] `backend/src/test/java/vn/hms/auth/AuthControllerTest.java` -- one test per matrix row L-1..L-3, L-5..L-8 (L-8 via `ApplicationContextRunner` or equivalent) -- proof.
+- [x] `backend/src/test/java/vn/hms/room/RoomControllerTest.java` -- run the existing tests as an authenticated user with CSRF -- L-4.
+- [x] `frontend/src/api.ts`, `frontend/src/App.tsx`, `frontend/src/LoginScreen.tsx`, `frontend/src/RoomBoard.tsx`, `frontend/src/styles.css` -- session check on load; login screen when 401; any 401 from the board returns to the login screen; "Đăng xuất" on the board; XSRF header; Vietnamese texts ("Mật khẩu", "Đăng nhập", "Sai mật khẩu.") -- desk UI.
+- [x] `frontend/src/LoginScreen.test.tsx` -- login success shows the board, wrong password shows the message; existing board tests still pass -- proof.
+- [x] `README.md` -- `HMS_DESK_PASSWORD` in Run, auth endpoints in the API table.
 
 **Acceptance Criteria:**
 - WHEN the browser has no valid session, the system shall show only the Vietnamese login screen, with the password field focused.
@@ -90,9 +90,29 @@ context:
 
 ## Implementation Notes
 
+- Spring Security 7.1.1 (Boot 4.1.1). `csrf.spa()` plus a shared `CookieCsrfTokenRepository` bean, and a small filter that loads the deferred token so every response (including the first `GET /api/session` 401) sets `XSRF-TOKEN`.
+- Login rotates the session id (fixation) and the CSRF token. Passwords are compared as SHA-256 digests with `MessageDigest.isEqual`, so length does not leak. `DeskPasswordProperties.toString()` masks the password.
+- `UserDetailsServiceAutoConfiguration` is excluded so Boot does not generate and log a default password. Request cache disabled so anonymous 401s create no sessions. Unauthenticated/forbidden answers are JSON: 401 "Vui lòng đăng nhập.", 403 "Phiên làm việc không hợp lệ. Vui lòng tải lại trang."
+- The test password lives in `src/test/resources/config/application.yml`, which is loaded in addition to the main `application.yml`.
+- Extra test `DeskLoginHttpTest` (real HTTP, random port): MockMvc's `csrf()` permanently swaps the CSRF repository in a cached context, so the real cookie/header flow and the 30-day HttpOnly SameSite=Lax session cookie are checked over HTTP in their own context.
+- L-3 is tested with a CSRF token (so it reaches authorization → 401); an anonymous POST without the header gets 403 from the CSRF filter first.
+- Blank password: startup fails with Boot's "Binding to target vn.hms.auth.DeskPasswordProperties failed … HMS_DESK_PASSWORD" report. It is reported after the datasource/Flyway start, so with the DB down the DB error shows first.
+- Frontend: `App` shows "Đang tải…" while checking and a "Thử lại" banner if the server is unreachable (not a 401). Existing board test mock now answers `/api/session` with 204.
+- Sessions are in-memory: a backend restart logs the desk out.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+**Pass 1 (quick lens)** — high 1 / medium 1 / low 3 / false 0 / maybe-false 0. Patched 3, rejected 2.
+
+| # | Finding | Verdict | Route | Evidence |
+|---|---------|---------|-------|----------|
+| 1 | First login after logout fails with 403 (XSRF cookie deleted on logout, not restored) | high | patch | Confirmed: `logout()` saves a null token; `App` shows `LoginScreen` without a request; CSRF applies to `POST /api/login`. Fix = new token on logout + HTTP test re-login. |
+| 2 | `.btn-logout` / `.login-button` overridden by later `.btn*` rules | medium | patch | Confirmed: lines 55/100 precede `.btn` (225) and `.btn-secondary` (271), same specificity. |
+| 3 | Malformed login JSON → 400 with check-in message, no delay | low | reject | SPA always sends valid JSON; an unparseable body tests no password, so skipping the delay gives a guesser nothing. |
+| 4 | Sleep slows only serial guesses; parallel floods tie up threads | low | reject | Matches the plan's ~1 s delay; lockout/rate limiting is a stated Never. Revisit with hosting (OQ-3). |
+| 5 | L-2 test asserts "no session" only when one exists | low | patch | Confirmed conditional assertion; trivial to assert directly. |
 
 ## Design Notes
 

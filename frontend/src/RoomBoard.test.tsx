@@ -20,6 +20,7 @@ let fetchMock: ReturnType<typeof vi.fn>;
 beforeEach(() => {
   rooms = makeRooms();
   fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+    if (url === '/api/session') return new Response(null, { status: 204 });
     if (url === '/api/rooms' && !init?.method) return json(rooms);
     const m = url.match(/^\/api\/rooms\/(\d+)\/check-in$/);
     if (m && init?.method === 'POST') {
