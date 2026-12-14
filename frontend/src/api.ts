@@ -5,6 +5,29 @@ export interface OpenStay {
   id: number;
   type: StayType;
   checkedInAt: string;
+  guestCount: number;
+  /** Overnight stay with no guest, or a guest missing any of the 7 ID fields. */
+  guestInfoMissing: boolean;
+}
+
+export type IdType = 'CCCD' | 'PASSPORT' | 'OTHER';
+export type Gender = 'MALE' | 'FEMALE';
+
+/** A guest as the desk enters it; only fullName is required. dateOfBirth is ISO yyyy-MM-dd. */
+export interface GuestInput {
+  idType: IdType | null;
+  idNumber: string | null;
+  fullName: string;
+  dateOfBirth: string | null;
+  placeOfBirth: string | null;
+  gender: Gender | null;
+  nationality: string | null;
+  homeAddress: string | null;
+}
+
+export interface Guest extends GuestInput {
+  id: number;
+  idComplete: boolean;
 }
 
 export interface Room {
@@ -66,13 +89,15 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-function post<T>(path: string, body?: unknown): Promise<T> {
+function send<T>(method: string, path: string, body?: unknown): Promise<T> {
   return request<T>(path, {
-    method: 'POST',
+    method,
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 }
+
+const post = <T>(path: string, body?: unknown) => send<T>('POST', path, body);
 
 export const api = {
   session: () => request<void>('/api/session'),
@@ -83,4 +108,9 @@ export const api = {
   checkOut: (room: number) => post<Room>(`/api/rooms/${room}/check-out`),
   markCleaned: (room: number) => post<Room>(`/api/rooms/${room}/clean`),
   cancelCheckIn: (room: number) => post<Room>(`/api/rooms/${room}/cancel-check-in`),
+  guests: (stay: number) => request<Guest[]>(`/api/stays/${stay}/guests`),
+  addGuest: (stay: number, guest: GuestInput) => post<Guest>(`/api/stays/${stay}/guests`, guest),
+  updateGuest: (stay: number, id: number, guest: GuestInput) =>
+    send<Guest>('PUT', `/api/stays/${stay}/guests/${id}`, guest),
+  removeGuest: (stay: number, id: number) => send<void>('DELETE', `/api/stays/${stay}/guests/${id}`),
 };

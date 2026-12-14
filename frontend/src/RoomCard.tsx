@@ -12,6 +12,7 @@ interface Props {
   now: number;
   busy: boolean;
   onAction: (room: Room, action: RoomAction) => void;
+  onGuests: (room: Room) => void;
 }
 
 const STATUS_CLASS = {
@@ -20,7 +21,7 @@ const STATUS_CLASS = {
   NEEDS_CLEANING: 'room-cleaning',
 } as const;
 
-export function RoomCard({ room, now, busy, onAction }: Props) {
+export function RoomCard({ room, now, busy, onAction, onGuests }: Props) {
   const act = (action: RoomAction) => () => onAction(room, action);
 
   return (
@@ -50,6 +51,12 @@ export function RoomCard({ room, now, busy, onAction }: Props) {
         </dl>
       )}
 
+      {room.status === 'OCCUPIED' && room.stay?.guestInfoMissing && (
+        <p className="room-warning" role="status">
+          Thiếu thông tin khách
+        </p>
+      )}
+
       <div className="room-actions">
         {room.status === 'READY' && (
           <>
@@ -63,6 +70,11 @@ export function RoomCard({ room, now, busy, onAction }: Props) {
         )}
         {room.status === 'OCCUPIED' && (
           <>
+            {room.stay && (
+              <button type="button" className="btn btn-secondary btn-wide" disabled={busy} onClick={() => onGuests(room)}>
+                Thông tin khách{room.stay.guestCount > 0 ? ` (${room.stay.guestCount})` : ''}
+              </button>
+            )}
             <button type="button" className="btn btn-primary btn-wide" disabled={busy} onClick={act({ kind: 'check-out' })}>
               Trả phòng
             </button>

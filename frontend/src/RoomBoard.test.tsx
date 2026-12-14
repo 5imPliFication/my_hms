@@ -28,7 +28,7 @@ beforeEach(() => {
       const { type } = JSON.parse(String(init.body));
       rooms = rooms.map((r) =>
         r.number === number
-          ? { ...r, status: 'OCCUPIED', stay: { id: 1, type, checkedInAt: '2026-12-13T14:05:00+07:00' } }
+          ? { ...r, status: 'OCCUPIED', stay: { id: 1, type, checkedInAt: '2026-12-13T14:05:00+07:00', guestCount: 0, guestInfoMissing: type === 'OVERNIGHT' } }
           : r,
       );
       return json(rooms.find((r) => r.number === number));
@@ -60,7 +60,7 @@ describe('room board', () => {
     rooms[0] = {
       ...rooms[0],
       status: 'OCCUPIED',
-      stay: { id: 5, type: 'OVERNIGHT', checkedInAt: '2026-12-13T21:30:00+07:00' },
+      stay: { id: 5, type: 'OVERNIGHT', checkedInAt: '2026-12-13T21:30:00+07:00', guestCount: 0, guestInfoMissing: true },
     };
     render(<App />);
 

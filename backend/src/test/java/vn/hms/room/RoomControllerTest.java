@@ -51,6 +51,7 @@ class RoomControllerTest {
 
     @BeforeEach
     void reset() {
+        jdbc.update("DELETE FROM guest");
         jdbc.update("DELETE FROM stay");
         jdbc.update("UPDATE room SET status = 'READY'");
     }
@@ -134,7 +135,7 @@ class RoomControllerTest {
         mvc.perform(post("/api/rooms/201/check-in").contentType(MediaType.APPLICATION_JSON).content("{}")
                         .with(user("desk")).with(csrf()))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value(notNullValue()));
+                .andExpect(jsonPath("$.message").value("Vui lòng chọn loại thuê: theo giờ hoặc qua đêm."));
         assertThat(roomStatus(201)).isEqualTo("READY");
     }
 

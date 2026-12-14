@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -11,26 +12,38 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
+import vn.hms.guest.Guest;
+import vn.hms.guest.GuestRepository;
+
 @Service
 public class RoomService {
 
     private final RoomRepository rooms;
     private final StayRepository stays;
+    private final GuestRepository guests;
     private final Clock clock;
 
-    public RoomService(RoomRepository rooms, StayRepository stays, Clock clock) {
+    public RoomService(RoomRepository rooms, StayRepository stays, GuestRepository guests, Clock clock) {
         this.rooms = rooms;
         this.stays = stays;
+        this.guests = guests;
         this.clock = clock;
     }
 
-    /** Both reads share one snapshot, so a room's status always matches its open stay. */
+    /** All reads share one snapshot, so a room's status always matches its open stay and its guests. */
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public List<RoomView> board() {
         Map<Integer, Stay> open = stays.findByCheckedOutAtIsNull().stream()
                 .collect(Collectors.toMap(Stay::getRoomNumber, Function.identity()));
+        Set<Long> openIds = open.values().stream().map(Stay::getId).collect(Collectors.toSet());
+        Map<Long, List<Guest>> guestsByStay = openIds.isEmpty() ? Map.of()
+                : guests.findByStayIdIn(openIds).stream().collect(Collectors.groupingBy(Guest::getStayId));
         return rooms.findAllByOrderByNumberAsc().stream()
-                .map(room -> RoomView.of(room, open.get(room.getNumber())))
+                .map(room -> {
+                    Stay stay = open.get(room.getNumber());
+                    return RoomView.of(room, stay,
+                            stay == null ? List.of() : guestsByStay.getOrDefault(stay.getId(), List.of()));
+                })
                 .toList();
     }
 
@@ -46,7 +59,7 @@ public class RoomService {
         }
         Stay stay = stays.saveAndFlush(new Stay(number, type, Instant.now(clock)));
         room.setStatus(RoomStatus.OCCUPIED);
-        return RoomView.of(room, stay);
+        return RoomView.of(room, stay, List.of());
     }
 
     @Transactional
@@ -55,16 +68,16 @@ public class RoomService {
         Stay stay = openStay(number);
         stay.checkOut(Instant.now(clock));
         room.setStatus(RoomStatus.NEEDS_CLEANING);
-        return RoomView.of(room, null);
+        return RoomView.of(room);
     }
 
     @Transactional
     public RoomView cancelCheckIn(int number) {
         Room room = lock(number);
         Stay stay = openStay(number);
-        stays.delete(stay);
+        stays.delete(stay); // the database cascades the delete to the stay's guests
         room.setStatus(RoomStatus.READY);
-        return RoomView.of(room, null);
+        return RoomView.of(room);
     }
 
     @Transactional
@@ -74,7 +87,7 @@ public class RoomService {
             throw new RoomConflictException("Phòng " + number + " không cần dọn.");
         }
         room.setStatus(RoomStatus.READY);
-        return RoomView.of(room, null);
+        return RoomView.of(room);
     }
 
     private Room lock(int number) {
